@@ -38,4 +38,37 @@ void main() {
       );
     },
   );
+
+  testWidgets('Keeps selection on rebuild and displays updated values', (
+    tester,
+  ) async {
+    Future<void> pumpField(String? value, String hint) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReadOnlyTextField(
+            initialValue: value,
+            decoration: InputDecoration(hintText: hint),
+          ),
+        ),
+      ),
+    );
+
+    const value = 'Initial Value';
+    const selection = TextSelection(baseOffset: 0, extentOffset: 7);
+    final editable = find.byType(EditableText);
+
+    await pumpField(value, 'Initial hint');
+    tester.widget<EditableText>(editable).controller.selection = selection;
+
+    await pumpField(value, 'Updated hint');
+    expect(
+      tester.widget<EditableText>(editable).controller.selection,
+      selection,
+    );
+
+    await pumpField('Updated Value', 'Updated hint');
+    expect(find.text('Updated Value'), findsOneWidget);
+    await pumpField(null, 'Updated hint');
+    expect(find.text('Updated Value'), findsNothing);
+  });
 }
